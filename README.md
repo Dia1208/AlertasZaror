@@ -74,7 +74,7 @@ API externa: `GET https://nominatim.openstreetmap.org/reverse` convierte coorden
 
 Con JDK 17, `.\gradlew.bat :app:verifyViewModelCoverage :app:verifyLogicCoverage` comprueba dos umbrales del 80 % de líneas: cuatro ViewModels, y esos mismos ViewModels más Validaciones y cinco repositorios. Informe en `app/build/reports/coverage/test/debug/index.html`.
 
-El código fuente corresponde a 1.3 (`versionCode` 4) y utiliza el backend de `mejoras-eft`. El APK de `app/release` es todavía la versión anterior 1.2 y no incluye las nuevas funciones. Consulta el [flujo de pruebas](docs/PRUEBAS_ANDROID.md).
+El código fuente y la APK corresponden a 1.3 (`versionCode` 4) y utilizan el backend de `mejoras-eft`. Consulta el [flujo de pruebas](docs/PRUEBAS_ANDROID.md).
 
 Desde PowerShell en la raíz del proyecto, o desde la terminal de Android Studio:
 
@@ -95,7 +95,9 @@ El informe completo queda en `app/build/reports/coverage/test/debug/index.html`.
 
 ## APK firmado (release)
 
-El [APK firmado anterior](app/release/app-release.apk) corresponde a `cl.zaror.alertas`, versión 1.2 (`versionCode` 3). La firma se puede comprobar con `apksigner verify --verbose --print-certs app/release/app-release.apk`. La llave `.jks` no se almacena en este repositorio público.
+La [APK firmada](app/release/app-release.apk) corresponde a `cl.zaror.alertas`, versión 1.3 (`versionCode` 4). Conserva el certificado de la versión 1.2. La firma se puede comprobar con `apksigner verify --verbose --print-certs app/release/app-release.apk`. La llave `.jks` no se almacena en este repositorio público.
+
+SHA-256 del archivo APK: `e52293037190162baff59367f685cd5c1413b2b69b163e05f64338177c8188b3`.
 
 1. En Android Studio, selecciona **Build → Generate Signed Bundle / APK → APK**.
 2. Crea o selecciona un archivo de claves `.jks`, ingresa su contraseña y alias, y selecciona la variante `release`.

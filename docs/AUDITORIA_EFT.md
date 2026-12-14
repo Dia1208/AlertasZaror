@@ -10,7 +10,7 @@ Base Android `1e114c1`, backend `2615a85`. Referencia: resumen de la pauta en el
 | Datos | CRUD de alertas; fallas y comunicados tienen operaciones parciales. Un servicio Spring Boot. Confirmar con el docente si exige más servicios o CRUD en cada entidad. |
 | Pruebas | 40 unitarias Android; 3 de interfaz con API simulada en Pixel 6 Android 14; 18 del backend con H2 y pruebas de servicio. Las pruebas no certifican AWS ni MySQL. |
 | Cobertura | 439/540 líneas de cuatro ViewModels; 597/729 al incluir validaciones y cinco repositorios. No representa toda la aplicación. |
-| Entrega | Firma v2 válida del APK anterior. Falta generar y verificar el release nuevo con la clave original y acordar la entrega privada del JKS. |
+| Entrega | APK 1.3 (`versionCode` 4) verificada con firma v2 y el mismo certificado que la 1.2. Confirmar con el docente el canal privado de entrega del JKS. |
 | Equipo | README con tres integrantes. El historial de la rama base no acredita por sí solo aportes de los tres. Confirmar autorización, evidencia individual, Trello, entrega AVA y formulario de cada integrante. |
 
 ## Prueba de aceptación antes de integrar
