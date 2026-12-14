@@ -69,6 +69,7 @@ fun LoginScreen(vm: AuthViewModel, onRegistro: () -> Unit, onExito: () -> Unit) 
                 if (estado.cargando) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                 else Text("Ingresar")
             }
+            AccesoCuenta(vm, perfil = false)
             TextButton(onClick = onRegistro, modifier = Modifier.fillMaxWidth()) {
                 Text("¿No tienes cuenta? Regístrate")
             }

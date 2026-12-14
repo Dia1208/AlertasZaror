@@ -5,6 +5,10 @@ import okhttp3.Credentials
 import retrofit2.HttpException
 
 class AuthRemoteRepository(private val api: AuthApi = RetrofitInstance.authApi) {
+    suspend fun editar(datos: DatosPerfil) = api.editar(datos)
+    suspend fun codigo() = api.codigo().codigo
+    suspend fun restablecer(datos: Recuperacion) = api.restablecer(datos)
+
     suspend fun registrarVecino(correo: String, clave: String,
                                nombre: String? = null, telefono: String? = null,
                                direccion: String? = null): PerfilRemoto =

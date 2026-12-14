@@ -241,7 +241,8 @@ fun AppNavegacion(
                     vm = androidx.lifecycle.viewmodel.compose.viewModel(
                         factory = cl.zaror.alertas.viewmodel.FabricaViewModel(app.repositorio)
                     ),
-                    puedeGestionar = puedeGestionar
+                    puedeGestionar = puedeGestionar || usuario?.rol == cl.zaror.alertas.domain.Roles.SUPERVISOR,
+                    puedeEliminar = puedeGestionar
                 )
             }
         }

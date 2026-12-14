@@ -14,7 +14,20 @@ data class PerfilRemoto(
     val nombre: String? = null, val telefono: String? = null, val direccion: String? = null
 )
 
+data class DatosPerfil(val nombre: String, val telefono: String, val direccion: String)
+data class CodigoRespaldo(val codigo: String)
+data class Recuperacion(val correo: String, val codigo: String, val clave: String)
+
 interface AuthApi {
+    @retrofit2.http.PUT("auth/me")
+    suspend fun editar(@Body datos: DatosPerfil): PerfilRemoto
+
+    @POST("auth/codigo")
+    suspend fun codigo(): CodigoRespaldo
+
+    @POST("auth/restablecer")
+    suspend fun restablecer(@Body datos: Recuperacion)
+
     @POST("auth/register")
     suspend fun registrar(@Body solicitud: RegistroRemotoRequest): PerfilRemoto
 

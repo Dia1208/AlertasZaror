@@ -72,7 +72,17 @@ class AlertaRemoteScreenTest {
             .assertIsDisplayed()
     }
 
-    private fun mostrarPantalla(api: AlertaApi) {
+    @Test
+    fun supervisorCambiaEstadoSinEliminar() {
+        mostrarPantalla(object : ApiDeLectura {
+            override suspend fun listarAlertas() =
+                listOf(AlertaDTO(1, "Aviso", "Detalle", "Otro", "Calle", "Activa"))
+        }, supervisor = true)
+        composeRule.onNodeWithText("Marcar resuelta").assertIsDisplayed()
+        composeRule.onNodeWithText("Eliminar").assertDoesNotExist()
+    }
+
+    private fun mostrarPantalla(api: AlertaApi, supervisor: Boolean = false) {
         val repositorio = AlertaRemoteRepository(api)
 
         val fabrica = object : ViewModelProvider.Factory {
@@ -94,7 +104,7 @@ class AlertaRemoteScreenTest {
             )
 
             MaterialTheme {
-                AlertaRemoteScreen(vm = vm)
+                AlertaRemoteScreen(vm = vm, puedeGestionar = supervisor, puedeEliminar = false)
             }
         }
     }

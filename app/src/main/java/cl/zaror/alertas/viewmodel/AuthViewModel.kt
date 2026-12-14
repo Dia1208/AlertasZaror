@@ -6,6 +6,8 @@ import cl.zaror.alertas.data.Repositorio
 import cl.zaror.alertas.data.Usuario
 import cl.zaror.alertas.data.remote.ApiSession
 import cl.zaror.alertas.data.remote.AuthRemoteRepository
+import cl.zaror.alertas.data.remote.DatosPerfil
+import cl.zaror.alertas.data.remote.Recuperacion
 import cl.zaror.alertas.domain.Roles
 import cl.zaror.alertas.domain.Validaciones
 import cl.zaror.alertas.domain.sha256
@@ -66,6 +68,7 @@ class AuthViewModel(
                         "VECINO" -> Roles.VECINO
                         "ENCARGADO" -> Roles.ENCARGADO
                         "DIRECTIVA" -> Roles.DIRECTIVA
+                        "SUPERVISOR" -> Roles.SUPERVISOR
                         else -> null
                     }
                     if (rolServidor == null) {
@@ -106,7 +109,64 @@ class AuthViewModel(
         }
     }
 
+    data class Cuenta(
+        val ocupado: Boolean = false,
+        val mensaje: String? = null,
+        val codigo: String? = null,
+        val recuperada: Boolean = false
+    )
+
+    private val _cuenta = MutableStateFlow(Cuenta())
+    val cuenta = _cuenta.asStateFlow()
+
+    fun limpiarCuenta() {
+        if (!_cuenta.value.ocupado) _cuenta.value = Cuenta()
+    }
+
+    private fun ejecutarCuenta(error: String, accion: suspend () -> Cuenta) {
+        if (_cuenta.value.ocupado) return
+        _cuenta.value = Cuenta(ocupado = true)
+        viewModelScope.launch {
+            _cuenta.value = try {
+                accion()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                Cuenta(mensaje = error)
+            }
+        }
+    }
+
+    fun editarPerfil(nombre: String, telefono: String, direccion: String) {
+        val actual = usuario.value ?: return
+        val datos = DatosPerfil(nombre.trim(), telefono.trim(), direccion.trim())
+        if (Validaciones.erroresPerfil(datos).any { it != null }) return
+        ejecutarCuenta("No se pudo actualizar el perfil. Revisa la conexión.") {
+            val perfil = remoto.editar(datos)
+            val nuevo = actual.copy(nombre = perfil.nombre ?: datos.nombre,
+                telefono = perfil.telefono ?: datos.telefono, direccion = perfil.direccion ?: datos.direccion)
+            repo.actualizarUsuario(nuevo)
+            if (_usuario.value == actual) _usuario.value = nuevo
+            Cuenta(mensaje = "Perfil actualizado")
+        }
+    }
+
+    fun generarCodigo() = ejecutarCuenta("No se pudo generar el código.") {
+        Cuenta(codigo = remoto.codigo())
+    }
+
+    fun recuperar(correo: String, codigo: String, clave: String) {
+        val datos = Recuperacion(correo.trim().lowercase(), codigo.trim(), clave)
+        if (Validaciones.erroresRecuperacion(datos).any { it != null }) return
+        ejecutarCuenta("Revisa el correo, el código y la conexión.") {
+            remoto.restablecer(datos)
+            _login.value = LoginState(correo = Campo(datos.correo, null))
+            Cuenta(mensaje = "Contraseña actualizada. Inicia sesión y genera otro código.", recuperada = true)
+        }
+    }
+
     fun cerrarSesion() {
+        limpiarCuenta()
         ApiSession.limpiar()
         _usuario.value = null
     }

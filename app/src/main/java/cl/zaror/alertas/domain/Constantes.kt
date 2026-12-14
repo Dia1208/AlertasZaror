@@ -4,7 +4,8 @@ object Roles {
     const val VECINO = "Vecino/a"
     const val ENCARGADO = "Encargado/a"
     const val DIRECTIVA = "Directiva"
-    val todos = listOf(VECINO, ENCARGADO, DIRECTIVA)
+    const val SUPERVISOR = "Supervisor"
+    val todos = listOf(VECINO, ENCARGADO, DIRECTIVA, SUPERVISOR)
 }
 
 object Estados {

@@ -36,14 +36,15 @@ import cl.zaror.alertas.viewmodel.AlertaRemoteViewModel
 @Composable
 fun AlertaRemoteScreen(
     vm: AlertaRemoteViewModel = viewModel(),
-    puedeGestionar: Boolean = false
+    puedeGestionar: Boolean = false,
+    puedeEliminar: Boolean = puedeGestionar
 ) {
     val alertas by vm.alertas.collectAsState()
     val error by vm.error.collectAsState()
     val procesando by vm.procesando.collectAsState()
     var alertaParaEliminar by remember { mutableStateOf<AlertaDTO?>(null) }
 
-    alertaParaEliminar?.takeIf { puedeGestionar }?.let { alerta ->
+    alertaParaEliminar?.takeIf { puedeEliminar }?.let { alerta ->
         AlertDialog(
             onDismissRequest = { alertaParaEliminar = null },
             title = { Text("Eliminar alerta") },
@@ -117,6 +118,7 @@ fun AlertaRemoteScreen(
                     alerta = alerta,
                     habilitado = !procesando,
                     puedeGestionar = puedeGestionar,
+                    puedeEliminar = puedeEliminar,
                     onCambiarEstado = { vm.cambiarEstado(alerta) },
                     onEliminar = { alertaParaEliminar = alerta }
                 )
@@ -130,6 +132,7 @@ private fun TarjetaAlertaRemota(
     alerta: AlertaDTO,
     habilitado: Boolean,
     puedeGestionar: Boolean,
+    puedeEliminar: Boolean,
     onCambiarEstado: () -> Unit,
     onEliminar: () -> Unit
 ) {
@@ -171,7 +174,7 @@ private fun TarjetaAlertaRemota(
                     )
                 }
 
-                TextButton(onClick = onEliminar, enabled = habilitado) {
+                if (puedeEliminar) TextButton(onClick = onEliminar, enabled = habilitado) {
                     Text("Eliminar")
                 }
             }

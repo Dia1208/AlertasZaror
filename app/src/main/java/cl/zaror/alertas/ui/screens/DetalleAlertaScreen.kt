@@ -122,7 +122,7 @@ fun DetalleAlertaScreen(id: Int, vm: AlertasViewModel, auth: AuthViewModel, onVo
                 }
                 val errorEstado by vm.errorEstado.collectAsStateWithLifecycle()
                 errorEstado?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                val puedeResolver = usuario?.rol == Roles.ENCARGADO || usuario?.rol == Roles.DIRECTIVA
+                val puedeResolver = usuario?.rol in listOf(Roles.ENCARGADO, Roles.DIRECTIVA, Roles.SUPERVISOR)
                 if (puedeResolver && a.estado == Estados.ACTIVA) {
                     Button(
                         onClick = { vm.cambiarEstado(a, Estados.RESUELTA) },

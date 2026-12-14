@@ -12,8 +12,8 @@ android {
         applicationId = "cl.zaror.alertas"
         minSdk = 26
         targetSdk = 34
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "1.3"
 
         testInstrumentationRunner =
             "androidx.test.runner.AndroidJUnitRunner"
@@ -114,7 +114,7 @@ tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
 }
 
 // La rúbrica mide la lógica de los ViewModels, no las pantallas Compose ni el código generado por Room.
-tasks.register("verifyViewModelCoverage") {
+fun registrarCobertura(tarea: String, alcance: String, adicionales: Set<String>) = tasks.register(tarea) {
     dependsOn("createDebugUnitTestCoverageReport")
     doLast {
         val report = layout.buildDirectory.file("reports/coverage/test/debug/report.xml").get().asFile
@@ -126,7 +126,7 @@ tasks.register("verifyViewModelCoverage") {
         val targetFiles = setOf(
             "AuthViewModel.kt", "GestionViewModel.kt",
             "AlertaRemoteViewModel.kt", "AlertasViewModel.kt"
-        )
+        ) + adicionales
         var covered = 0
         var missed = 0
         val found = mutableSetOf<String>()
@@ -150,9 +150,15 @@ tasks.register("verifyViewModelCoverage") {
         val total = covered + missed
         check(total > 0) { "El informe no contiene líneas de los ViewModels" }
         val percentage = 100.0 * covered / total
-        logger.lifecycle("Cobertura de ViewModels: %.2f%% (%d/%d líneas)".format(percentage, covered, total))
+        logger.lifecycle("Cobertura de $alcance: %.2f%% (%d/%d líneas)".format(percentage, covered, total))
         check(covered * 100 >= total * 80) {
-            "La cobertura de ViewModels debe ser al menos 80%%; fue %.2f%%".format(percentage)
+            "La cobertura de $alcance debe ser al menos 80%%; fue %.2f%%".format(percentage)
         }
     }
 }
+
+registrarCobertura("verifyViewModelCoverage", "ViewModels", emptySet())
+registrarCobertura("verifyLogicCoverage", "ViewModels, validaciones y repositorios", setOf(
+    "Validaciones.kt", "Repositorio.kt", "AlertaRemoteRepository.kt", "AuthRemoteRepository.kt",
+    "GestionRemoteRepository.kt", "GeocodificacionRepository.kt"
+))

@@ -7,6 +7,19 @@ import java.security.MessageDigest
  * Cada función devuelve el mensaje de error, o null si el valor es válido.
  */
 object Validaciones {
+    fun erroresPerfil(d: cl.zaror.alertas.data.remote.DatosPerfil) = listOf(
+        nombre(d.nombre) ?: texto(d.nombre, "Nombre", 3, 100),
+        telefono(d.telefono),
+        direccion(d.direccion) ?: texto(d.direccion, "Dirección", 5, 200)
+    )
+
+    fun erroresRecuperacion(d: cl.zaror.alertas.data.remote.Recuperacion) = listOf(
+        correo(d.correo),
+        if (Regex("[A-Za-z0-9_-]{32}").matches(d.codigo)) null else "Código de 32 caracteres",
+        clave(d.clave) ?: if (d.clave.length > 72 || d.clave.any { it !in ' '..'~' })
+            "Máximo 72 caracteres, sin tildes ni ñ" else null
+    )
+
     private val REGEX_CORREO = Regex("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
     private val REGEX_TELEFONO = Regex("^9\\d{8}$")
 

@@ -21,6 +21,54 @@ import kotlinx.coroutines.test.setMain
 @OptIn(ExperimentalCoroutinesApi::class)
 class AuthViewModelTest : StringSpec({
 
+    "supervisor conserva rol al editar y puede recuperar acceso con un respaldo" {
+        runTest {
+            Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+            val repo = mockk<Repositorio>()
+            val remoto = mockk<AuthRemoteRepository>()
+            val vm = AuthViewModel(repo, remoto)
+            try {
+                val correo = "prueba@correo.cl"
+                val local = Usuario(nombre = "Ana", correo = correo, telefono = "912345678",
+                    direccion = "Pasaje Norte", claveHash = "hash", rol = Roles.VECINO)
+                val guardado = slot<Usuario>()
+                coEvery { repo.usuarioPorCorreo(correo) } returns local
+                coEvery { repo.actualizarUsuario(capture(guardado)) } returns Unit
+                coEvery { remoto.autenticar(correo, "Anterior123", Roles.VECINO) } returns
+                    PerfilRemoto(correo, "SUPERVISOR")
+                vm.onLoginCorreo(correo)
+                vm.onLoginClave("Anterior123")
+                vm.iniciarSesion()
+                advanceUntilIdle()
+                vm.usuario.value?.rol shouldBe Roles.SUPERVISOR
+                coEvery { remoto.editar(any()) } returns
+                    PerfilRemoto(correo, "SUPERVISOR", "Ana Sur", "911111111", "Pasaje Sur")
+                vm.editarPerfil("Ana Sur", "911111111", "Pasaje Sur")
+                advanceUntilIdle()
+                guardado.captured.nombre shouldBe "Ana Sur"
+                vm.usuario.value shouldBe guardado.captured
+                val codigo = "A".repeat(32)
+                coEvery { remoto.codigo() } returns codigo
+                vm.generarCodigo()
+                advanceUntilIdle()
+                vm.cuenta.value.codigo shouldBe codigo
+                vm.cerrarSesion()
+                vm.cuenta.value.codigo shouldBe null
+                coEvery { remoto.restablecer(any()) } returns Unit
+                vm.recuperar(correo, "corto", "Nueva123")
+                advanceUntilIdle()
+                vm.cuenta.value.recuperada shouldBe false
+                vm.recuperar(correo, codigo, "Nueva123")
+                advanceUntilIdle()
+                vm.cuenta.value.recuperada shouldBe true
+                vm.usuario.value shouldBe null
+            } finally {
+                vm.cerrarSesion()
+                Dispatchers.resetMain()
+            }
+        }
+    }
+
     "registra como Vecino aunque se intente elegir otro rol" {
         runTest {
             Dispatchers.setMain(StandardTestDispatcher(testScheduler))

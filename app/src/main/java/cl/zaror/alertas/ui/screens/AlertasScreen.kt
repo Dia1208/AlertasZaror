@@ -101,13 +101,16 @@ fun AlertasScreen(
                     IconButton(onClick = vm::actualizar) {
                         Icon(Icons.Default.Refresh, "Actualizar alertas")
                     }
+                    AccesoCuenta(auth, perfil = true)
                     IconButton(onClick = { auth.cerrarSesion(); onSalir() }) {
                         Icon(Icons.AutoMirrored.Filled.Logout, "Cerrar sesión")
                     }
                 }
             )
         },
-        floatingActionButton = { BotonAlarma(onNueva) }
+        floatingActionButton = {
+            if (usuario != null && usuario?.rol != cl.zaror.alertas.domain.Roles.SUPERVISOR) BotonAlarma(onNueva)
+        }
     ) { relleno ->
         Column(Modifier.fillMaxSize().padding(relleno)) {
             errorSincronizacion?.let {

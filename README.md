@@ -10,19 +10,22 @@ Aplicación Android para apoyar la comunicación de emergencias de una comunidad
 
 ## Funcionalidades
 
-- Registro de Vecino/a en el servidor e inicio de sesión verificado con el microservicio, incluso desde un dispositivo nuevo. Los roles son Vecino/a, Encargado/a y Directiva.
+- Registro de Vecino/a e inicio de sesión remoto. Supervisor puede consultar y cambiar el estado de alertas, pero no crearlas, borrarlas, gestionar fallas ni publicar avisos.
+- En **Alertas → Perfil** se editan nombre, teléfono y dirección. Se guardan primero en el servidor y luego en Room.
+- En **Perfil → Generar código**, guarda el código antes de cerrar. En **Olvidé mi contraseña**, introduce correo, código y contraseña nueva. El código es de un solo uso y se invalida al generar otro. Sin código previo no hay recuperación autónoma.
 - Creación de alertas con tipo, descripción, ubicación aproximada y fotografía opcional.
 - Alertas, fallas y comunicados compartidos mediante el microservicio. Las pantallas tienen un botón para actualizar los datos desde otro dispositivo.
 - Envío de alertas y fotografías comprimidas al microservicio; la app conserva copias locales en Room.
 - Registro de ubicación aproximada mediante GPS y búsqueda inversa de dirección en OpenStreetMap Nominatim. Si la consulta falla, la app usa coordenadas aproximadas.
 - Formularios validados, permisos de ubicación/cámara y pruebas unitarias y de interfaz.
 
-Los datos utilizados con fines académicos deben ser ficticios. Las dos cuentas de demostración usan una contraseña pública y no deben utilizarse con datos reales.
+Usa datos ficticios. Las cuentas de demostración tienen contraseña inicial pública.
 
 | Rol | Correo | Contraseña |
 | --- | --- | --- |
 | Encargado/a | `alejandro@encargado.cl` | `Duoc.2026@` |
 | Directiva | `alejandro@directiva.cl` | `Duoc.2026@` |
+| Supervisor | `alejandro@supervisor.cl` | La inicial de demostración |
 
 Room conserva una copia local de los datos consultados. MySQL en el microservicio es la fuente compartida: las nuevas alertas, fallas y comunicados se envían allí antes de guardarse en Room. Los registros nuevos reciben siempre el rol Vecino/a. Encargado/a puede reportar y resolver fallas; Directiva puede publicar comunicados. Ambos pueden gestionar alertas. Los registros locales anteriores a esta versión que no tienen identificador remoto permanecen solo en el dispositivo.
 
@@ -56,6 +59,9 @@ Microservicio propio en `https://52-4-125-119.sslip.io/`:
 | --- | --- | --- |
 | POST | `/auth/register` | Registrar una cuenta Vecino/a |
 | GET | `/auth/me` | Verificar el inicio de sesión y obtener el rol |
+| PUT | `/auth/me` | Editar perfil propio |
+| POST | `/auth/codigo` | Generar respaldo con sesión iniciada |
+| POST | `/auth/restablecer` | Canjear código por cambio de contraseña |
 | GET, POST | `/alertas` | Consultar y enviar alertas |
 | GET, PUT | `/alertas/{id}` | Consultar y actualizar una alerta |
 | GET, POST | `/fallas` | Consultar y reportar fallas |
@@ -65,6 +71,10 @@ Microservicio propio en `https://52-4-125-119.sslip.io/`:
 API externa: `GET https://nominatim.openstreetmap.org/reverse` convierte coordenadas aproximadas en una referencia legible dentro del formulario de alerta.
 
 ## Pruebas
+
+Con JDK 17, `.\gradlew.bat :app:verifyViewModelCoverage :app:verifyLogicCoverage` comprueba dos umbrales del 80 % de líneas: cuatro ViewModels, y esos mismos ViewModels más Validaciones y cinco repositorios. Informe en `app/build/reports/coverage/test/debug/index.html`.
+
+El código fuente corresponde a 1.3 (`versionCode` 4) y utiliza el backend de `mejoras-eft`. El APK de `app/release` es todavía la versión anterior 1.2 y no incluye las nuevas funciones. Consulta el [flujo de pruebas](docs/PRUEBAS_ANDROID.md).
 
 Desde PowerShell en la raíz del proyecto, o desde la terminal de Android Studio:
 
@@ -85,7 +95,7 @@ El informe completo queda en `app/build/reports/coverage/test/debug/index.html`.
 
 ## APK firmado (release)
 
-El [APK firmado de la entrega](app/release/app-release.apk) corresponde a `cl.zaror.alertas`, versión 1.2 (`versionCode` 3). La firma se puede comprobar con `apksigner verify --verbose --print-certs app/release/app-release.apk`. La llave `.jks` se entrega por el canal privado de la evaluación junto con una captura de su ubicación y del resultado de generación; no se almacena en este repositorio público.
+El [APK firmado anterior](app/release/app-release.apk) corresponde a `cl.zaror.alertas`, versión 1.2 (`versionCode` 3). La firma se puede comprobar con `apksigner verify --verbose --print-certs app/release/app-release.apk`. La llave `.jks` no se almacena en este repositorio público.
 
 1. En Android Studio, selecciona **Build → Generate Signed Bundle / APK → APK**.
 2. Crea o selecciona un archivo de claves `.jks`, ingresa su contraseña y alias, y selecciona la variante `release`.
